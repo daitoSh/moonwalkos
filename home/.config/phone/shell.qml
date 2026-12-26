@@ -3,12 +3,20 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import Quickshell.Networking
 import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
 
 ShellRoot {
     id: root
+
+    property string monName: ""
+    function pickScreen(name) {
+        const l = Quickshell.screens
+        for (let i = 0; i < l.length; i++) if (l[i].name === name) return l[i]
+        return l.length ? l[0] : null
+    }
 
     readonly property color lantern: "#6FD3FF"
     readonly property color core: "#FFFFFF"
@@ -67,6 +75,7 @@ ShellRoot {
     property real lastTx: -1
 
     function show() {
+        if (!shown) monName = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
         if (shown) return
         page = "home"
         pskFor = ""
@@ -148,6 +157,7 @@ ShellRoot {
 
     PanelWindow {
         id: hot
+        screen: root.pickScreen("eDP-1")
         anchors { bottom: true; right: true }
         implicitWidth: 3
         implicitHeight: 3
@@ -166,6 +176,7 @@ ShellRoot {
 
     PanelWindow {
         id: win
+        screen: root.pickScreen(root.monName)
         visible: true
         anchors { bottom: true; right: true; top: root.shown; left: root.shown }
         implicitWidth: 1
